@@ -1,0 +1,178 @@
+{% extends "admin/change_form.html" %}
+{% load static %} {% block extrahead %}
+    {{ block.super }}
+    <style>
+        #ai-generate-button {
+            margin-left: 10px;
+            vertical-align: middle; /* Align with input field */
+        }
+        #ai-status {
+            margin-left: 15px;
+            font-style: italic;
+            color: #666;
+            display: none; /* Hidden initially */
+        }
+        .ai-loading::after {
+             content: ' .';
+             animation: dots 1s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: ' .'; }
+            40% { content: ' ..'; }
+            60% { content: ' ...'; }
+            80%, 100% { content: ' '; } /* Briefly clear */
+        }
+        .ai-error {
+            color: #ba2121; /* Django error color */
+            font-weight: bold;
+        }
+        .ai-success {
+            color: #41763f; /* Django success color */
+        }
+    </style>
+{% endblock %}
+
+
+{% block field_sets %}
+    {{ block.super }} {# Render the default fieldsets #}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Admin autofill script loaded.");
+
+            // Find the relevant form fields using their Django-generated IDs
+            const titleInput = document.getElementById('id_title');
+            const descriptionTextarea = document.getElementById('id_description');
+            const eligibilityTextarea = document.getElementById('id_eligibility_criteria'); // Correct ID based on model field name
+            const benefitsTextarea = document.getElementById('id_benefits');
+            const documentsTextarea = document.getElementById('id_required_documents'); // Correct ID
+
+            if (!titleInput || !descriptionTextarea || !eligibilityTextarea || !benefitsTextarea || !documentsTextarea) {
+                console.error('Could not find all required form fields for AI autofill.');
+                return;
+            }
+
+            // Create a button next to the title field
+            const generateButton = document.createElement('button');
+            generateButton.id = 'ai-generate-button';
+            generateButton.type = 'button'; // Prevent form submission
+            generateButton.textContent = '✨ Autofill with AI';
+            generateButton.classList.add('button'); // Use Django admin button style
+
+            // Create a status indicator
+            const statusSpan = document.createElement('span');
+            statusSpan.id = 'ai-status';
+
+            // Insert the button and status after the title input field
+            // The structure might vary slightly, find the title's field box
+            const titleFieldBox = titleInput.closest('.form-row.field-title'); // More specific selector
+             if (titleFieldBox) {
+                  // Find the div containing the input element itself
+                  const titleInputContainer = titleInput.closest('div');
+                  if (titleInputContainer) {
+                      // Insert button and status span right after the input element
+                      titleInputContainer.appendChild(generateButton);
+                      titleInputContainer.appendChild(statusSpan);
+                      console.log("AI button added next to title input.");
+                  } else {
+                     console.warn("Could not find title input container to insert button.");
+                     // Fallback: Append after the input itself
+                     titleInput.parentNode.insertBefore(generateButton, titleInput.nextSibling);
+                     titleInput.parentNode.insertBefore(statusSpan, generateButton.nextSibling);
+                  }
+
+             } else {
+                 console.error("Could not find title field box (.form-row.field-title) to insert button.");
+                 return; // Stop if structure not found
+             }
+
+
+            // Function to fetch CSRF token (needed for POST)
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // --- Event Listener for the Button ---
+            generateButton.addEventListener('click', async function() {
+                const titleValue = titleInput.value.trim();
+                if (!titleValue) {
+                    alert('Please enter a Title first.');
+                    return;
+                }
+
+                // Show loading state
+                statusSpan.textContent = 'Generating...';
+                statusSpan.className = 'ai-loading';
+                statusSpan.style.display = 'inline';
+                generateButton.disabled = true;
+                console.log("Requesting AI autofill for title:", titleValue);
+
+                try {
+                    // Use the correct URL name defined in chatbot/urls.py
+                    const response = await fetch("{% url 'chatbot:admin_generate_details' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({ title: titleValue })
+                    });
+
+                    const data = await response.json();
+                    console.log("Received AI response:", data);
+
+                    if (response.ok && data.success) {
+                        // --- Populate fields only if they are currently empty ---
+                        if (!descriptionTextarea.value.trim() && data.generated_description) {
+                            descriptionTextarea.value = data.generated_description;
+                            console.log("Populated Description");
+                        }
+                        if (!eligibilityTextarea.value.trim() && data.generated_eligibility) {
+                            eligibilityTextarea.value = data.generated_eligibility;
+                            console.log("Populated Eligibility");
+                        }
+                        if (!benefitsTextarea.value.trim() && data.generated_benefits) {
+                            benefitsTextarea.value = data.generated_benefits;
+                            console.log("Populated Benefits");
+                        }
+                        if (!documentsTextarea.value.trim() && data.generated_documents) {
+                            documentsTextarea.value = data.generated_documents;
+                            console.log("Populated Documents");
+                        }
+                        // --- End Populate ---
+
+                        statusSpan.textContent = 'Autofill complete!';
+                        statusSpan.className = 'ai-success';
+                        // Optional: Hide status after a few seconds
+                        setTimeout(() => { statusSpan.style.display = 'none'; }, 4000);
+
+                    } else {
+                        throw new Error(data.error || 'Failed to generate details from API.');
+                    }
+
+                } catch (error) {
+                    console.error('AI Autofill Error:', error);
+                    statusSpan.textContent = `Error: ${error.message}`;
+                    statusSpan.className = 'ai-error';
+                    // Optional: Keep error message visible longer or indefinitely
+                     setTimeout(() => { statusSpan.style.display = 'none'; }, 6000);
+                } finally {
+                    // Re-enable button
+                    generateButton.disabled = false;
+                }
+            });
+
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Voice Chatbot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .user-info {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info .username {
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .chat-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .chat-header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+
+        .language-selector {
+            margin: 15px 0 5px 0; /* Reduced bottom margin */
+        }
+
+        .language-selector select {
+            border: none;
+            border-radius: 25px;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-weight: 500;
+        }
+
+        .language-selector select option {
+            color: #333;
+        }
+
+        /* --- Sector Buttons Styling --- */
+        .sector-options {
+            padding: 5px 15px 15px 15px; /* Added padding */
+            text-align: center;
+             background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); /* Match header */
+        }
+        .sector-options h3 {
+             margin-top: 0;
+             margin-bottom: 10px;
+             font-size: 0.9em;
+             color: rgba(255, 255, 255, 0.9); /* Lighter color */
+             font-weight: 500;
+        }
+        .sector-btn {
+             background-color: rgba(255, 255, 255, 0.2); /* Semi-transparent white */
+             color: white;
+             border: 1px solid rgba(255, 255, 255, 0.3);
+             padding: 6px 10px;
+             margin: 3px;
+             border-radius: 15px; /* Rounded */
+             cursor: pointer;
+             font-size: 0.8em; /* Slightly smaller */
+             transition: background-color 0.2s, border-color 0.2s;
+        }
+        .sector-btn:hover {
+           background-color: rgba(255, 255, 255, 0.3);
+           border-color: rgba(255, 255, 255, 0.5);
+        }
+        /* --- End Sector Buttons Styling --- */
+
+        /* --- Last Voice Banner --- */
+        .last-voice {
+            background: #fff9e6;
+            color: #6c757d;
+            border: 1px solid #ffe8a1;
+            border-radius: 10px;
+            margin: 10px 15px 0 15px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        .last-voice strong { color: #856404; }
+
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 5px;
+             display: block; /* Ensure it takes its own line */
+             text-align: right; /* Align time to the right */
+        }
+         /* Align time left for bot messages */
+        .message.bot .message-time {
+            text-align: left;
+        }
+
+
+        .scheme-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .scheme-card h6 {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .scheme-card .sector-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .form-control {
+            border-radius: 25px;
+            border: 2px solid #e9ecef;
+            padding: 12px 50px 12px 20px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .voice-btn {
+            position: absolute;
+            right: 60px; /* Adjusted position to make space for send button */
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #667eea;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+             width: 45px; /* Give it a defined width */
+             height: 45px; /* Give it a defined height */
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             padding: 0;
+        }
+
+        .voice-btn:hover {
+            color: #5a6fd8;
+        }
+
+        .voice-btn.recording {
+            color: #dc3545;
+            animation: pulse 1s infinite;
+        }
+
+        .stop-btn {
+            color: #dc3545 !important;
+            /* background: rgba(220, 53, 69, 0.1) !important; */ /* Remove background */
+        }
+
+        .stop-btn:hover {
+            color: #c82333 !important;
+            /* background: rgba(220, 53, 69, 0.2) !important; */
+        }
+
+        .stop-btn.recording {
+            color: #dc3545 !important;
+            /* background: rgba(220, 53, 69, 0.2) !important; */
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.1); }
+            100% { transform: translateY(-50%) scale(1); }
+        }
+
+        .send-btn {
+            position: absolute;
+            right: 10px; /* Position send button */
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-50%) scale(1.05); /* Adjust transform */
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px auto; /* Added bottom margin */
+        }
+         .loading p {
+             color: #6c757d;
+             font-size: 0.9em;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+            border-bottom: 1px solid #eee; /* Add separator */
+             margin-bottom: 20px; /* Add space */
+        }
+
+        .welcome-message i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Adjust minmax */
+            gap: 15px; /* Adjust gap */
+            margin-top: 20px; /* Adjust margin */
+        }
+
+        .feature-card {
+            background: white;
+            padding: 15px; /* Adjust padding */
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); /* Softer shadow */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+             border: 1px solid #eee;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+             box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .feature-card i {
+            font-size: 1.8rem; /* Adjust size */
+            color: #667eea;
+            margin-bottom: 10px; /* Adjust margin */
+        }
+
+        .feature-card h5 {
+            color: #333;
+            margin-bottom: 8px; /* Adjust margin */
+             font-size: 0.95rem; /* Adjust size */
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.8rem; /* Adjust size */
+             line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="chat-container">
+            <div class="chat-header">
+                {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span class="username"><i class="fas fa-user-circle"></i> {{ user.username }}</span>
+                    <a href="{% url 'chatbot:logout' %}" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+                {% endif %}
+                <h1><i class="fas fa-robot"></i> Government Voice Chatbot</h1>
+                <p>Ask me about government schemes in your preferred language</p>
+
+                <div class="language-selector">
+                    <select id="languageSelect" class="form-select">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                         </select>
+                </div>
+                <div class="sector-options">
+                    <h3>Select a Sector:</h3>
+                    <button class="sector-btn" data-sector="Agriculture">Agriculture</button>
+                    <button class="sector-btn" data-sector="Education">Education</button>
+                    <button class="sector-btn" data-sector="Health">Health</button>
+                    <button class="sector-btn" data-sector="Employment and Skill Development">Employment & Skills</button>
+                    <button class="sector-btn" data-sector="Women and Child Development">Women & Child Dev.</button>
+                </div>
+                <div id="lastVoice" class="last-voice" style="display:none;">
+                    <strong>You said:</strong> <span id="lastVoiceText"></span>
+                </div>
+                </div>
+
+            <div class="chat-messages" id="chatMessages">
+                </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your request...</p>
+            </div>
+
+            <div class="chat-input">
+                <div class="input-group">
+                    <input type="text" id="messageInput" class="form-control" placeholder="Type your message or click the microphone..." autocomplete="off">
+                    <button type="button" id="voiceBtn" class="voice-btn" title="Click to speak">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button type="button" id="stopBtn" class="voice-btn stop-btn" title="Stop" style="display: none;">
+                        <i class="fas fa-stop"></i>
+                    </button>
+                    <button type="button" id="sendBtn" class="btn send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Cache busting
+        console.log('Chatbot script loaded at:', new Date().toISOString());
+
+        class GovernmentChatbot {
+            constructor() {
+                this.sessionId = this.generateSessionId();
+                this.isRecording = false;
+                this.mediaRecorder = null;
+                this.audioChunks = [];
+                this.currentAudio = null; // Track current playing audio
+                this.initializeElements();
+                this.attachEventListeners();
+                this.displayWelcomeMessage(); // Display initial message via JS
+            }
+
+            initializeElements() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.messageInput = document.getElementById('messageInput');
+                this.voiceBtn = document.getElementById('voiceBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.languageSelect = document.getElementById('languageSelect');
+                this.loading = document.getElementById('loading');
+                // --- Get Sector Buttons ---
+                this.sectorButtons = document.querySelectorAll('.sector-btn');
+                // --- Last voice banner elements ---
+                this.lastVoice = document.getElementById('lastVoice');
+                this.lastVoiceText = document.getElementById('lastVoiceText');
+            }
+
+            attachEventListeners() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+                this.voiceBtn.addEventListener('click', () => this.toggleRecording());
+                this.stopBtn.addEventListener('click', () => this.stopVoice()); // stopBtn now calls stopVoice
+                this.languageSelect.addEventListener('change', () => this.updateLanguage());
+
+                 // --- Event listener for Sector Buttons ---
+                 this.sectorButtons.forEach(button => {
+                      button.addEventListener('click', () => {
+                          const sectorName = button.getAttribute('data-sector');
+                          const query = `Show schemes for ${sectorName}`;
+                          this.messageInput.value = query; // Optional: fill input
+                          this.sendMessage(query); // Send query directly
+                      });
+                 });
+            }
+
+             displayWelcomeMessage() {
+                 // Moved welcome message HTML structure here
+                 const welcomeHTML = `
+                     <div class="welcome-message">
+                         <i class="fas fa-comments"></i>
+                         <h4>Welcome to Government Voice Chatbot!</h4>
+                         <p>I can help you find information about government schemes. Select a sector above, type your question, or use the microphone.</p>
+                     </div>
+                     <div class="message bot">
+                         <div class="message-content">
+                             Hello! How can I assist you today?
+                             <div class="message-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                         </div>
+                     </div>`;
+                 this.chatMessages.innerHTML = welcomeHTML; // Set initial content
+             }
+
+            generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            updateLanguage() {
+                const language = this.languageSelect.value;
+                console.log('Language changed to:', language);
+                // Optionally send language update to backend if needed for session state
+            }
+
+            // Modified sendMessage to accept an optional query argument
+            async sendMessage(query = null) {
+                const message = query || this.messageInput.value.trim();
+                if (!message) return;
+
+                this.addMessage('user', message);
+                this.messageInput.value = ''; // Clear input field only if not using passed query
+                this.showLoading(true);
+
+                try {
+                    const response = await this.sendTextMessage(message);
+                    this.handleResponse(response);
+                } catch (error) {
+                    this.handleError(error);
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+
+            async sendTextMessage(message) {
+                 console.log(`Sending text: ${message}, Lang: ${this.languageSelect.value}`);
+                // 🛠️ FIX: Removed /api/ prefix
+                const response = await fetch('/chat/text/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCSRFToken()
+                    },
+                    body: JSON.stringify({
+                        query: message,
+                        language: this.languageSelect.value,
+                        session_id: this.sessionId
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            }
+
+            async sendVoiceMessage(audioBlob) {
+                 console.log(`Sending voice, Lang: ${this.languageSelect.value}`);
+                const formData = new FormData();
+                // --- Use 'audio_file' to match Django view ---
+                formData.append('audio_file', audioBlob, 'voice_query.wav'); // Changed key name
+                formData.append('language', this.languageSelect.value);
+                formData.append('session_id', this.sessionId);
+
+                // 🛠️ FIX: Removed /api/ prefix
+                const response = await fetch('/chat/voice/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': this.getCSRFToken()
+                        // Don't set Content-Type for FormData, browser does it
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error("Voice API Error Response:", errorText);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            }
+
+
+            async toggleRecording() {
+                if (this.isRecording) {
+                    this.stopRecording();
+                } else {
+                    // Stop any current audio playback before starting recording
+                    this.stopVoicePlayback(); // Renamed to avoid confusion
+                    await this.startRecording();
+                }
+            }
+
+            // Renamed to specifically stop playback
+             stopVoicePlayback() {
+                 if (this.currentAudio) {
+                     this.currentAudio.pause();
+                     this.currentAudio.currentTime = 0;
+                     // Clean up URL object
+                     if (this.currentAudio.src && this.currentAudio.src.startsWith('blob:')) {
+                         URL.revokeObjectURL(this.currentAudio.src);
+                     }
+                     this.currentAudio = null;
+                     console.log("Audio playback stopped.");
+
+                     // Ensure UI resets if audio stopped manually
+                     this.stopBtn.style.display = 'none';
+                     this.stopBtn.classList.remove('recording'); // Use recording class for visual cue
+                     this.voiceBtn.style.display = 'block';
+                 }
+             }
+
+             // Combined stop logic: stops recording AND playback
+             stopVoice() {
+                 console.log("Stop button clicked.");
+                 this.stopVoicePlayback();
+                 this.stopRecording(); // Also attempt to stop recording if active
+             }
+
+
+            async startRecording() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    // Try common mime types
+                    const options = { mimeType: 'audio/webm;codecs=opus' };
+                     if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                         console.warn(`${options.mimeType} not supported, trying audio/ogg...`);
+                         options.mimeType = 'audio/ogg;codecs=opus';
+                         if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                             console.warn(`${options.mimeType} not supported, trying default...`);
+                             delete options.mimeType; // Use browser default
+                         }
+                     }
+                    console.log("Using mimeType:", options.mimeType || 'browser default');
+
+                    this.mediaRecorder = new MediaRecorder(stream, options);
+                    this.audioChunks = [];
+
+                    this.mediaRecorder.ondataavailable = (event) => {
+                         if (event.data.size > 0) {
+                            this.audioChunks.push(event.data);
+                         }
+                    };
+
+                    this.mediaRecorder.onstop = () => {
+                         console.log("Recording stopped, chunks:", this.audioChunks.length);
+                         if (this.audioChunks.length === 0) {
+                             console.warn("No audio data recorded.");
+                             this.showError("No audio detected. Please try speaking clearly.");
+                             this.resetRecordingUI(); // Reset UI state
+                             return; // Don't proceed if no data
+                         }
+                        const audioBlob = new Blob(this.audioChunks, { type: this.audioChunks[0].type || 'audio/wav' }); // Use type from first chunk or default
+                        console.log("Audio Blob created, size:", audioBlob.size, "type:", audioBlob.type);
+                        this.processVoiceMessage(audioBlob);
+                        stream.getTracks().forEach(track => track.stop()); // Stop mic access
+                        this.audioChunks = []; // Clear chunks for next recording
+                    };
+
+                     this.mediaRecorder.onerror = (event) => {
+                         console.error('MediaRecorder error:', event.error);
+                         this.showError('An error occurred during recording.');
+                         this.resetRecordingUI();
+                         stream.getTracks().forEach(track => track.stop()); // Stop mic access on error
+                     };
+
+                    this.mediaRecorder.start();
+                    this.isRecording = true;
+                    this.voiceBtn.style.display = 'none';
+                    this.stopBtn.style.display = 'block';
+                    this.stopBtn.classList.add('recording'); // Use recording class for visual cue
+                     console.log("Recording started.");
+
+                } catch (error) {
+                    console.error('Error starting recording:', error);
+                    let errMsg = 'Could not start recording.';
+                    if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                        errMsg = 'Microphone access denied. Please allow microphone access in your browser settings and refresh the page.';
+                    } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+                         errMsg = 'No microphone found. Please ensure a microphone is connected and enabled.';
+                    } else if (error.name === 'NotReadableError') {
+                         errMsg = 'Microphone is already in use or cannot be accessed.';
+                    }
+                    this.showError(errMsg);
+                    this.resetRecordingUI(); // Ensure UI is reset on error
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.isRecording) {
+                     console.log("Stopping recording...");
+                    this.mediaRecorder.stop(); // This triggers the 'onstop' event
+                    this.isRecording = false;
+                     // UI reset is handled in onstop or onerror
+                } else {
+                     console.log("Not currently recording or recorder not initialized.");
+                     this.resetRecordingUI(); // Ensure UI consistency if called unexpectedly
+                }
+            }
+
+            resetRecordingUI() {
+                 this.isRecording = false;
+                 this.voiceBtn.style.display = 'block';
+                 this.voiceBtn.disabled = false;
+                 this.stopBtn.style.display = 'none';
+                 this.stopBtn.classList.remove('recording');
+                 this.sendBtn.disabled = false; // Ensure send button is enabled
+                 if (this.mediaRecorder && this.mediaRecorder.stream) {
+                     this.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                 }
+                 console.log("Recording UI reset.");
+             }
+
+            async processVoiceMessage(audioBlob) {
+                this.showLoading(true);
+
+                try {
+                    const response = await this.sendVoiceMessage(audioBlob);
+                    this.handleVoiceResponse(response);
+                } catch (error) {
+                    this.handleError(error);
+                } finally {
+                    this.showLoading(false);
+                     this.resetRecordingUI(); // Reset UI after processing
+                }
+            }
+
+            handleResponse(response) {
+                console.log('Text Response received:', response);
+                if (response.success && response.response) {
+                     if(response.response.text) {
+                         this.addMessage('bot', response.response.text);
+                     } else {
+                         console.warn("Received success=true but no response text.");
+                         this.addMessage('bot', "Received an empty response."); // Provide feedback
+                     }
+
+                    if (response.schemes && response.schemes.length > 0) {
+                        this.addSchemes(response.schemes);
+                    }
+
+                    // If backend provided audio in text response, play it
+                    if (response.audio_response && response.audio_response.success && response.audio_response.audio_data) {
+                        this.playAudioResponse(response.audio_response.audio_data, response.audio_response.format);
+                    }
+                } else {
+                     const errorMsg = response.error || 'An error occurred while processing your request.';
+                     console.error('Response error:', errorMsg);
+                    this.showError(errorMsg);
+                }
+                 this.scrollToBottom(); // Ensure scroll after adding messages/schemes
+            }
+
+            handleVoiceResponse(response) {
+                 console.log('Voice Response received:', response);
+                if (response.success) {
+                     // Add user transcript if available
+                     const transcript = (response.transcribed_text || response.transcript || '').trim();
+                     if (transcript) {
+                        // Show transcript in banner and input box
+                        if (this.lastVoice && this.lastVoiceText) {
+                            this.lastVoiceText.textContent = transcript;
+                            this.lastVoice.style.display = 'block';
+                        }
+                        this.messageInput.value = transcript;
+                        this.addMessage('user', transcript);
+                     } else {
+                         this.addMessage('user', '(Voice input processed)');
+                     }
+
+                     if(response.text_response) {
+                         this.addMessage('bot', response.text_response);
+                     } else {
+                         console.warn("Received voice success=true but no text_response.");
+                         this.addMessage('bot', "Received an empty text response.");
+                     }
+
+                    // --- Updated Audio Playback ---
+                    if (response.audio_response && response.audio_response.success && response.audio_response.audio_data) {
+                        this.playAudioResponse(response.audio_response.audio_data, response.audio_response.format);
+                    } else if (response.audio_response && !response.audio_response.success) {
+                         console.warn("Audio generation failed:", response.audio_response.error);
+                         // Optionally inform the user text-only available
+                    }
+
+                    if (response.schemes && response.schemes.length > 0) {
+                        this.addSchemes(response.schemes);
+                    }
+                } else {
+                     const errorMsg = response.error || 'An error occurred while processing your voice message.';
+                     console.error('Voice response error:', errorMsg);
+                    // Display specific STT/TTS errors if available
+                     if (errorMsg.includes("Speech to text failed")) {
+                         this.showError("Sorry, I couldn't understand the audio. Please try speaking clearly.");
+                     } else {
+                         this.showError(errorMsg);
+                     }
+                }
+                 this.scrollToBottom(); // Ensure scroll after adding messages/schemes
+            }
+
+
+            playAudioResponse(audioData, format) {
+                try {
+                    this.stopVoicePlayback(); // Stop previous audio first
+
+                     if (!audioData) {
+                         console.error("No audio data received to play.");
+                         return;
+                     }
+
+                    // Decode base64 audio data
+                    const byteCharacters = atob(audioData);
+                    const byteNumbers = new Array(byteCharacters.length);
+                    for (let i = 0; i < byteCharacters.length; i++) {
+                        byteNumbers[i] = byteCharacters.charCodeAt(i);
+                    }
+                    const byteArray = new Uint8Array(byteNumbers);
+
+                    const audioBlob = new Blob([byteArray], {
+                        type: format === 'mp3' ? 'audio/mpeg' : 'audio/wav'
+                    });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    const audio = new Audio(audioUrl);
+
+                    this.currentAudio = audio; // Track current audio
+
+                    // Show stop button visually indicating playback
+                    this.voiceBtn.style.display = 'none';
+                    this.stopBtn.style.display = 'block';
+                    this.stopBtn.classList.add('recording'); // Re-use 'recording' class for pulsing effect
+
+                     console.log("Playing audio response...");
+                    audio.play();
+
+                    audio.onended = () => {
+                        console.log("Audio playback finished.");
+                        URL.revokeObjectURL(audioUrl);
+                        this.currentAudio = null;
+                        this.resetRecordingUI(); // Reset UI completely
+                    };
+
+                    audio.onerror = (e) => {
+                        console.error('Error playing audio:', e);
+                        URL.revokeObjectURL(audioUrl);
+                        this.currentAudio = null;
+                        this.showError("Could not play the audio response.");
+                        this.resetRecordingUI(); // Reset UI on playback error
+                    };
+                } catch (error) {
+                    console.error('Error setting up audio playback:', error);
+                     this.showError("Could not play the audio response due to an setup error.");
+                    this.resetRecordingUI(); // Reset UI if setup fails
+                }
+            }
+
+
+            addMessage(type, content) {
+                 // Clear welcome message on first actual message
+                 const welcome = this.chatMessages.querySelector('.welcome-message');
+                 if (welcome) {
+                     welcome.remove();
+                 }
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}`;
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+
+                 // Basic sanitization and formatting
+                 let sanitizedContent = content.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                 // Simple Markdown-like formatting (add more rules as needed)
+                 sanitizedContent = sanitizedContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'); // Bold
+                 sanitizedContent = sanitizedContent.replace(/\*(.*?)\*/g, '<em>$1</em>');       // Italic
+                 // Handle simple bullet points (start of line with * or -)
+                 sanitizedContent = sanitizedContent.replace(/^[\*\-] (.*$)/gm, '<li>$1</li>');
+                 // Wrap list items if any were created
+                 if (sanitizedContent.includes('<li>')) {
+                     // Very basic list wrapping - might need improvement for complex cases
+                     sanitizedContent = '<ul>' + sanitizedContent.replace(/<\/li>\s*<li>/g, '</li><li>') + '</ul>';
+                     // Clean up potential breaks inside list tags caused by \n replacement later
+                     sanitizedContent = sanitizedContent.replace(/<li><br\s*\/?>/g, '<li>').replace(/<br\s*\/?>\s*<\/li>/g, '</li>');
+                 }
+                 sanitizedContent = sanitizedContent.replace(/\n/g, '<br>'); // Newlines
+
+                 contentDiv.innerHTML = sanitizedContent; // Use innerHTML after sanitization/formatting
+
+
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                contentDiv.appendChild(timeDiv); // Add time inside the content bubble
+                messageDiv.appendChild(contentDiv);
+
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+
+            addSchemes(schemes) {
+                const schemesContainer = document.createElement('div');
+                 schemesContainer.className = 'message bot'; // Display schemes as part of a bot message bubble
+
+                 const contentDiv = document.createElement('div');
+                 contentDiv.className = 'message-content';
+                 // Optional: Add introductory text
+                 // contentDiv.innerHTML = "<p>Here are some relevant schemes:</p>";
+
+                schemes.forEach(scheme => {
+                    const schemeCard = document.createElement('div');
+                    schemeCard.className = 'scheme-card';
+
+                    // Use .get() like syntax or check existence for safety
+                    const title = scheme.title || 'N/A';
+                    const description = scheme.short_description || 'No description available.';
+                    const sector = scheme.sector || 'N/A';
+                    const ministry = scheme.ministry || scheme.department || 'N/A'; // Fallback to department
+                    const link = scheme.application_link; // Check if it exists
+
+                    schemeCard.innerHTML = `
+                         <h6>${title}</h6>
+                         <p>${description}</p>
+                         <div class="d-flex justify-content-between align-items-center mt-2">
+                             <span class="sector-badge">${sector}</span>
+                             <small class="text-muted">${ministry}</small>
+                         </div>
+                         ${link ? `<a href="${link}" target="_blank" class="btn btn-sm btn-outline-primary mt-2">Apply Now</a>` : ''}
+                     `;
+
+                    contentDiv.appendChild(schemeCard);
+                });
+                
+                // Add timestamp to the scheme container bubble
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                contentDiv.appendChild(timeDiv);
+
+                schemesContainer.appendChild(contentDiv);
+                this.chatMessages.appendChild(schemesContainer);
+                this.scrollToBottom();
+            }
+
+
+            showError(message) {
+                 // Add error as a distinct message type if desired
+                 this.addMessage('bot-error', message); // Assuming 'bot-error' class exists or use 'bot'
+                // Or display in a dedicated error area
+                // const errorDiv = document.createElement('div');
+                // errorDiv.className = 'error-message';
+                // errorDiv.textContent = message;
+                // this.chatMessages.appendChild(errorDiv);
+                // this.scrollToBottom();
+            }
+
+            showLoading(show) {
+                this.loading.style.display = show ? 'block' : 'none';
+                this.sendBtn.disabled = show;
+                this.messageInput.disabled = show; // Disable input while loading
+                // Disable voice/stop based on recording state, not just loading
+                this.voiceBtn.disabled = show || this.isRecording;
+                this.stopBtn.disabled = show || !this.isRecording;
+                
+                 // Scroll loading indicator into view if shown
+                 if (show) {
+                     this.loading.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                 }
+            }
+
+            scrollToBottom() {
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+
+            getCSRFToken() {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    const [name, value] = cookie.trim().split('=');
+                    if (name === 'csrftoken') {
+                        return value;
+                    }
+                }
+                 console.warn("CSRF token not found in cookies.");
+                return ''; // Return empty string if not found
+            }
+
+            handleError(error) {
+                console.error('Error:', error);
+                 let displayError = 'Sorry, something went wrong.';
+                 if (error instanceof Error && error.message.includes('HTTP error')) {
+                     displayError = 'Could not connect to the server. Please check your connection and try again.';
+                 } else if (error instanceof Error && error.message.includes('NetworkError')) {
+                      displayError = 'Network error. Please check your internet connection.';
+                 }
+                this.showError(displayError);
+            }
+        }
+
+        // Initialize chatbot when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new GovernmentChatbot();
+        });
+    </script>
+</body>
+</html>
